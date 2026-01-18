@@ -1,0 +1,58 @@
+singlotonClass
+
+
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class ConnectionPoolManager {
+    // 1. Static variable to hold the single instance
+    private static ConnectionPoolManager instance;
+    private Connection connection;
+
+    // 2. Private constructor to prevent direct instantiation
+    private ConnectionPoolManager() {
+        try {
+            System.out.println("Initializing connection pool...");
+            // In a real app, this would set up a pool, not a single connection
+            this.connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/mydatabase", "root", "password");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // 3. Public static method to get the instance
+    public static synchronized ConnectionPoolManager getInstance() {
+        if (instance == null) {
+            instance = new ConnectionPoolManager();
+        }
+        return instance;
+    }
+
+    public Connection getConnection() {
+        System.out.println("Getting connection from the pool...");
+        return this.connection;
+    }
+}
+
+
+
+import java.sql.Connection;
+
+public class Main {
+    public static void main(String[] args) {
+        // Get the single instance of the connection pool manager
+        ConnectionPoolManager poolManager1 = ConnectionPoolManager.getInstance();
+        Connection conn1 = poolManager1.getConnection();
+        System.out.println("Connection 1 hashcode: " + conn1.hashCode());
+
+        System.out.println("\nNext operation, getting connection again:");
+        // Get the SAME single instance
+        ConnectionPoolManager poolManager2 = ConnectionPoolManager.getInstance();
+        Connection conn2 = poolManager2.getConnection();
+        System.out.println("Connection 2 hashcode: " + conn2.hashCode());
+        
+        System.out.println("\nAre both connection managers the same instance? " + (poolManager1 == poolManager2));
+    }
+}

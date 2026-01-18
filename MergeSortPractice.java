@@ -1,0 +1,60 @@
+import java.util.Arrays;
+
+class SolutionMSP{
+    public int[] sortArray(int[] nums){
+        sort(nums,0,nums.length-1);
+        return nums;
+    }
+
+    public void sort(int[] nums, int l, int r){
+       if(l<r){
+           int m = l + (r-l)/2;
+           sort(nums,l,m);
+           sort(nums,m+1,r);
+           mergeSort(nums,l,m,r);
+       }
+    }
+
+    public void mergeSort(int[] nums, int l, int m, int r) {
+        int n1 = m-l+1;
+        int n2 = r-m;
+        int[] L = new int[n1];
+        int[] R = new int[n2];
+        for(int i=0; i<n1;i++){
+            L[i]=nums[l+i];
+        }
+        for(int j=0; j<n2;j++){
+            R[j]=nums[m+j+1];
+        }
+        int i=0,j=0;
+        int k=l;
+        while (i<n1 && j<n2){
+            if(L[i]<=R[j]){
+                nums[k]=L[i];
+                i++;
+            }else {
+                nums[k]=R[j];
+                j++;
+            }
+            k++;
+        }
+        while (i<n1){
+            nums[k]=L[i];
+            i++;
+            k++;
+        }
+        while (j<n2){
+            nums[k]=R[j];
+            j++;
+            k++;
+        }
+    }
+}
+
+public class MergeSortPractice {
+    public static void main(String[] args) {
+        int arr[] = { 12, 11, 13, 5,20,32,22, 7 };
+        SolutionMSP sol = new SolutionMSP();
+        System.out.println(Arrays.toString(sol.sortArray(arr)));
+    }
+}
